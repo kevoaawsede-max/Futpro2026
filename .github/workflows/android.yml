@@ -1,0 +1,34 @@
+
+name: Build Fut Pro 2026 APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Extrair projeto
+        run: |
+          unzip FutPro2026-Android-Projeto.zip -d extracted
+          cp -r extracted/FutPro2026-Android/. .
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Gerar APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FutPro2026-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
